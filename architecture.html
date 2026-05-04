@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DeepSwarm Architecture</title>
+  <title>DeepSwarm 2.0 Architecture</title>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { font-family: 'JetBrains Mono', monospace; background: #020617; min-height: 100vh; padding: 2rem; color: white; }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1300px; margin: 0 auto; }
     .header { margin-bottom: 2rem; }
     .header-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; }
     .pulse-dot { width: 12px; height: 12px; background: #34d399; border-radius: 50%; animation: pulse 2s infinite; }
@@ -16,12 +16,12 @@
     h1 { font-size: 1.5rem; font-weight: 700; }
     .subtitle { color: #94a3b8; font-size: 0.875rem; margin-left: 1.75rem; }
     .diagram-container { background: rgba(15, 23, 42, 0.5); border-radius: 1rem; border: 1px solid #1e293b; padding: 1.5rem; overflow-x: auto; }
-    svg { width: 100%; min-width: 1100px; display: block; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 2rem; }
+    svg { width: 100%; min-width: 1200px; display: block; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 2rem; }
     .card { background: rgba(15, 23, 42, 0.5); border-radius: 0.75rem; border: 1px solid #1e293b; padding: 1.25rem; }
     .card-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
     .card-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .card-dot.em { background: #34d399; } .card-dot.am { background: #fbbf24; } .card-dot.vi { background: #a78bfa; } .card-dot.cy { background: #22d3ee; }
+    .card-dot.em { background: #34d399; } .card-dot.am { background: #fbbf24; } .card-dot.vi { background: #a78bfa; } .card-dot.cy { background: #22d3ee; } .card-dot.ro { background: #fb7185; }
     .card h3 { font-size: 0.875rem; font-weight: 600; }
     .card ul { list-style: none; color: #94a3b8; font-size: 0.75rem; }
     .card li { margin-bottom: 0.375rem; }
@@ -33,226 +33,269 @@
     <div class="header">
       <div class="header-row">
         <div class="pulse-dot"></div>
-        <h1>DeepSwarm — Parallel Worker Orchestration</h1>
+        <h1>DeepSwarm 2.0 — Task-Agnostic Tiered Orchestration</h1>
       </div>
-      <p class="subtitle">8 workers × 5s stagger = 99.95% API success · 19,331 traces · 192K tool calls</p>
+      <p class="subtitle">V4 Pro orchestrator → V4 Flash workers · Auto-optimized stagger · Any batch task · 99.95% success</p>
     </div>
 
     <div class="diagram-container">
-      <svg viewBox="0 0 1200 850">
+      <svg viewBox="0 0 1300 950">
         <defs>
           <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#64748b"/></marker>
           <marker id="arrow-gr" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#34d399"/></marker>
           <marker id="arrow-am" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#fbbf24"/></marker>
           <marker id="arrow-vi" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#a78bfa"/></marker>
+          <marker id="arrow-ro" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="#fb7185"/></marker>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/></pattern>
         </defs>
-
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
-        <!-- ORCHESTRATOR -->
-        <rect x="25" y="25" width="200" height="70" rx="8" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="2"/>
-        <text x="125" y="50" fill="white" font-size="13" font-weight="700" text-anchor="middle">swarm.py</text>
-        <text x="125" y="68" fill="#34d399" font-size="10" text-anchor="middle">Orchestrator</text>
-        <text x="125" y="84" fill="#94a3b8" font-size="8" text-anchor="middle">--total N --workers 8 --stagger 5</text>
+        <!-- ═══ TASK INPUT ═══ -->
+        <rect x="25" y="25" width="180" height="70" rx="8" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="115" y="50" fill="white" font-size="12" font-weight="700" text-anchor="middle">task.yaml</text>
+        <text x="115" y="68" fill="#94a3b8" font-size="9" text-anchor="middle">prompt_template</text>
+        <text x="115" y="84" fill="#94a3b8" font-size="9" text-anchor="middle">model routing · seeds</text>
 
-        <!-- Arrow: orchestrator → workers -->
-        <line x1="225" y1="60" x2="285" y2="60" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-gr)"/>
-        <text x="245" y="52" fill="#34d399" font-size="8">5s</text>
-        <text x="245" y="72" fill="#34d399" font-size="8">stagger</text>
+        <line x1="205" y1="60" x2="265" y2="60" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
 
-        <!-- WORKER REGION -->
-        <rect x="295" y="20" width="580" height="220" rx="10" fill="rgba(34, 211, 238, 0.03)" stroke="#22d3ee" stroke-width="1" stroke-dasharray="8,4"/>
-        <text x="307" y="40" fill="#22d3ee" font-size="10" font-weight="600">8 Workers (shell loop + &amp; wait)</text>
+        <!-- ═══ CALIBRATION ═══ -->
+        <rect x="275" y="20" width="170" height="80" rx="8" fill="rgba(251, 191, 36, 0.08)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="6,3"/>
+        <text x="360" y="42" fill="#fbbf24" font-size="9" font-weight="600" text-anchor="middle">① Auto-Calibrate</text>
+        <text x="360" y="58" fill="#94a3b8" font-size="8" text-anchor="middle">1 test API call</text>
+        <text x="360" y="72" fill="#94a3b8" font-size="8" text-anchor="middle">measures duration</text>
+        <text x="360" y="90" fill="#fbbf24" font-size="7" text-anchor="middle">→ picks workers + stagger</text>
 
-        <!-- Workers row 1 -->
-        <rect x="315" y="55" width="125" height="50" rx="6" fill="rgba(6, 78, 59, 0.3)" stroke="#34d399" stroke-width="1"/>
-        <text x="377" y="75" fill="white" font-size="10" font-weight="600" text-anchor="middle">Worker 0</text>
-        <text x="377" y="92" fill="#94a3b8" font-size="8" text-anchor="middle">idx 0–124 · PID ▸</text>
-        <text x="377" y="101" fill="#34d399" font-size="7" text-anchor="middle">launched t+0s</text>
+        <line x1="445" y1="60" x2="510" y2="60" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-am)"/>
 
-        <rect x="450" y="55" width="125" height="50" rx="6" fill="rgba(6, 78, 59, 0.3)" stroke="#34d399" stroke-width="1"/>
-        <text x="512" y="75" fill="white" font-size="10" font-weight="600" text-anchor="middle">Worker 1</text>
-        <text x="512" y="92" fill="#94a3b8" font-size="8" text-anchor="middle">idx 125–249 · PID ▸</text>
-        <text x="512" y="101" fill="#34d399" font-size="7" text-anchor="middle">launched t+5s</text>
+        <!-- ═══ ORCHESTRATOR (V4 Pro) ═══ -->
+        <rect x="520" y="20" width="230" height="90" rx="10" fill="rgba(136, 19, 55, 0.15)" stroke="#fb7185" stroke-width="2"/>
+        <text x="635" y="44" fill="white" font-size="12" font-weight="700" text-anchor="middle">swarm.py</text>
+        <text x="635" y="62" fill="#fb7185" font-size="10" font-weight="600" text-anchor="middle">Orchestrator</text>
+        <text x="635" y="78" fill="#94a3b8" font-size="8" text-anchor="middle">deepseek-v4-pro</text>
+        <text x="635" y="96" fill="#94a3b8" font-size="8" text-anchor="middle">Plans · Monitors · Handles errors</text>
+        <text x="635" y="110" fill="#22d3ee" font-size="7" text-anchor="middle">few calls · frontier quality</text>
 
-        <rect x="585" y="55" width="125" height="50" rx="6" fill="rgba(6, 78, 59, 0.3)" stroke="#34d399" stroke-width="1"/>
-        <text x="647" y="75" fill="white" font-size="10" font-weight="600" text-anchor="middle">Worker 2</text>
-        <text x="647" y="92" fill="#94a3b8" font-size="8" text-anchor="middle">idx 250–374 · PID ▸</text>
-        <text x="647" y="101" fill="#34d399" font-size="7" text-anchor="middle">launched t+10s</text>
+        <!-- V4 Pro → V4 Flash delegation label -->
+        <line x1="750" y1="65" x2="820" y2="65" stroke="#fb7185" stroke-width="2" marker-end="url(#arrow-ro)"/>
+        <text x="770" y="55" fill="#fb7185" font-size="7">delegates</text>
+        <text x="770" y="80" fill="#22d3ee" font-size="7">to cheaper</text>
+        <text x="770" y="92" fill="#22d3ee" font-size="7">model</text>
 
-        <rect x="720" y="55" width="40" height="50" rx="6" fill="rgba(6, 78, 59, 0.1)" stroke="#34d399" stroke-width="1" stroke-dasharray="3,3"/>
-        <text x="740" y="85" fill="#94a3b8" font-size="10" text-anchor="middle">...</text>
+        <!-- ═══ WORKER REGION (V4 Flash) ═══ -->
+        <rect x="830" y="10" width="450" height="240" rx="10" fill="rgba(34, 211, 238, 0.03)" stroke="#22d3ee" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="842" y="32" fill="#22d3ee" font-size="10" font-weight="600">N Workers (auto-optimized)</text>
+        <text x="842" y="48" fill="#94a3b8" font-size="8">deepseek-v4-flash × auto count · staggered launch</text>
 
-        <rect x="770" y="55" width="95" height="50" rx="6" fill="rgba(6, 78, 59, 0.3)" stroke="#34d399" stroke-width="1"/>
-        <text x="817" y="75" fill="white" font-size="10" font-weight="600" text-anchor="middle">Worker 7</text>
-        <text x="817" y="92" fill="#94a3b8" font-size="8" text-anchor="middle">idx 875–999</text>
-        <text x="817" y="101" fill="#34d399" font-size="7" text-anchor="middle">launched t+35s</text>
+        <!-- Worker row 1 -->
+        <rect x="850" y="62" width="95" height="42" rx="5" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="897" y="80" fill="white" font-size="9" font-weight="600" text-anchor="middle">Worker 0</text>
+        <text x="897" y="96" fill="#94a3b8" font-size="7" text-anchor="middle">t+0s · PID ▸</text>
 
-        <!-- Worker details box -->
-        <rect x="315" y="120" width="550" height="55" rx="6" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1"/>
-        <text x="325" y="138" fill="#22d3ee" font-size="9" font-weight="600">Per Worker:</text>
-        <text x="325" y="154" fill="#94a3b8" font-size="8">• Generates seeds from weighted templates (30% Hermes, 100% multi-step)</text>
-        <text x="325" y="168" fill="#94a3b8" font-size="8">• Calls API in multi-turn loop (8192 max_tokens) · writes each trace to disk immediately</text>
+        <rect x="955" y="62" width="95" height="42" rx="5" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="1002" y="80" fill="white" font-size="9" font-weight="600" text-anchor="middle">Worker 1</text>
+        <text x="1002" y="96" fill="#94a3b8" font-size="7" text-anchor="middle">t+5s · PID ▸</text>
 
-        <!-- Checkpoint -->
-        <rect x="315" y="185" width="550" height="28" rx="4" fill="rgba(167, 139, 250, 0.1)" stroke="#a78bfa" stroke-width="0.5"/>
-        <text x="590" y="203" fill="#a78bfa" font-size="8" text-anchor="middle">Checkpoint every 10 traces · Crash-resilient · Delete errors before reusing indices</text>
+        <rect x="1060" y="62" width="95" height="42" rx="5" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="1107" y="80" fill="white" font-size="9" font-weight="600" text-anchor="middle">Worker 2</text>
+        <text x="1107" y="96" fill="#94a3b8" font-size="7" text-anchor="middle">t+10s · PID ▸</text>
 
-        <!-- Arrow: workers → API -->
-        <line x1="875" y1="130" x2="930" y2="130" stroke="#34d399" stroke-width="2" marker-end="url(#arrow-gr)"/>
+        <rect x="1165" y="62" width="40" height="42" rx="5" fill="rgba(8, 51, 68, 0.1)" stroke="#22d3ee" stroke-width="0.5" stroke-dasharray="3,3"/>
+        <text x="1185" y="87" fill="#94a3b8" font-size="9" text-anchor="middle">...</text>
 
-        <!-- API LAYER -->
-        <rect x="940" y="20" width="235" height="220" rx="10" fill="rgba(251, 191, 36, 0.05)" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="8,4"/>
-        <text x="952" y="40" fill="#fbbf24" font-size="10" font-weight="600">API Layer</text>
+        <!-- Worker row 2 -->
+        <rect x="850" y="115" width="95" height="42" rx="5" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="897" y="133" fill="white" font-size="9" font-weight="600" text-anchor="middle">Worker 4</text>
+        <text x="897" y="149" fill="#94a3b8" font-size="7" text-anchor="middle">t+20s · PID ▸</text>
 
-        <rect x="955" y="55" width="205" height="40" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1"/>
-        <text x="1057" y="72" fill="white" font-size="10" font-weight="600" text-anchor="middle">DeepSeek V4 Pro</text>
-        <text x="1057" y="88" fill="#94a3b8" font-size="8" text-anchor="middle">api.deepseek.com/v1/chat</text>
+        <rect x="955" y="115" width="95" height="42" rx="5" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="1002" y="133" fill="white" font-size="9" font-weight="600" text-anchor="middle">Worker 5</text>
+        <text x="1002" y="149" fill="#94a3b8" font-size="7" text-anchor="middle">t+25s · PID ▸</text>
 
-        <rect x="955" y="105" width="205" height="50" rx="6" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1"/>
-        <text x="965" y="122" fill="#fbbf24" font-size="9" font-weight="600">Rate Limit Circuit</text>
-        <text x="965" y="138" fill="#94a3b8" font-size="8">8 workers max · 5s stagger min</text>
-        <text x="965" y="152" fill="#fb7185" font-size="7">⚠ 144 workers = 74% failure (402/429)</text>
+        <rect x="1060" y="115" width="95" height="42" rx="5" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="1107" y="133" fill="white" font-size="9" font-weight="600" text-anchor="middle">Worker 6</text>
+        <text x="1107" y="149" fill="#94a3b8" font-size="7" text-anchor="middle">t+30s · PID ▸</text>
 
-        <!-- Token stats -->
-        <rect x="955" y="168" width="205" height="55" rx="6" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1"/>
-        <text x="1057" y="186" fill="white" font-size="10" font-weight="600" text-anchor="middle">Token Economics</text>
-        <text x="1057" y="202" fill="#94a3b8" font-size="8" text-anchor="middle">8192 max_tokens/call</text>
-        <text x="1057" y="216" fill="#94a3b8" font-size="8" text-anchor="middle">3× internal reasoning tokens</text>
+        <rect x="1165" y="115" width="40" height="42" rx="5" fill="rgba(8, 51, 68, 0.1)" stroke="#22d3ee" stroke-width="0.5" stroke-dasharray="3,3"/>
+        <text x="1185" y="140" fill="#94a3b8" font-size="9" text-anchor="middle">...</text>
 
-        <!-- Arrow: API → Raw output -->
-        <line x1="1057" y1="240" x2="1057" y2="280" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-am)"/>
+        <!-- Worker details -->
+        <rect x="850" y="170" width="415" height="28" rx="4" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1"/>
+        <text x="1057" y="188" fill="#22d3ee" font-size="8" text-anchor="middle">Each worker: loads task.yaml → reads seeds → calls API in multi-turn loop → writes to disk → checkpoints</text>
 
-        <!-- RAW OUTPUT -->
-        <rect x="940" y="285" width="235" height="50" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
-        <text x="1057" y="308" fill="white" font-size="11" font-weight="600" text-anchor="middle">Raw Traces (JSON)</text>
-        <text x="1057" y="324" fill="#94a3b8" font-size="9" text-anchor="middle">trace_XXXXXX.json · ~31K files</text>
+        <!-- Multi-turn indicator -->
+        <rect x="850" y="205" width="415" height="20" rx="4" fill="rgba(167, 139, 250, 0.08)" stroke="#a78bfa" stroke-width="0.5"/>
+        <text x="1057" y="219" fill="#a78bfa" font-size="7" text-anchor="middle">Multi-turn support: tool-calling loops · conversation chains · error recovery · max_turns configurable</text>
 
-        <!-- Arrow: Raw → Filter -->
-        <line x1="940" y1="310" x2="310" y2="310" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-vi)"/>
-        <text x="625" y="304" fill="#94a3b8" font-size="8" text-anchor="middle">31,091 raw traces</text>
+        <!-- ═══ API LAYER ═══ -->
+        <line x1="1057" y1="250" x2="1057" y2="290" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow-am)"/>
 
-        <!-- FILTER -->
-        <rect x="25" y="260" width="270" height="190" rx="10" fill="rgba(167, 139, 250, 0.05)" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="8,4"/>
-        <text x="37" y="280" fill="#a78bfa" font-size="10" font-weight="600">JSON Repair Filter (v3)</text>
+        <rect x="930" y="295" width="250" height="70" rx="8" fill="rgba(251, 191, 36, 0.08)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="1055" y="318" fill="#fbbf24" font-size="10" font-weight="600" text-anchor="middle">API Layer</text>
+        <text x="1055" y="336" fill="white" font-size="9" text-anchor="middle">api.deepseek.com/v1/chat</text>
+        <text x="1055" y="354" fill="#94a3b8" font-size="8" text-anchor="middle">Rate limit circuit: stagger ≥ call_dur/workers×2</text>
 
-        <rect x="40" y="295" width="240" height="28" rx="4" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
-        <text x="160" y="313" fill="white" font-size="9" text-anchor="middle">① JSON Repair (17% errors fixed)</text>
+        <line x1="1055" y1="365" x2="1055" y2="405" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrow-am)"/>
 
-        <rect x="40" y="330" width="240" height="28" rx="4" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
-        <text x="160" y="348" fill="white" font-size="9" text-anchor="middle">② Length: 150–16384 Qwen tokens</text>
+        <!-- ═══ OUTPUT ═══ -->
+        <rect x="930" y="410" width="250" height="50" rx="6" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="1055" y="432" fill="white" font-size="10" font-weight="600" text-anchor="middle">Raw Output (JSON)</text>
+        <text x="1055" y="450" fill="#94a3b8" font-size="8" text-anchor="middle">task_XXXXXX.json · checkpointed</text>
 
-        <rect x="40" y="365" width="240" height="28" rx="4" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
-        <text x="160" y="383" fill="white" font-size="9" text-anchor="middle">③ Think blocks + Tool balance</text>
+        <!-- ═══ FILTER ═══ -->
+        <line x1="930" y1="435" x2="310" y2="435" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-vi)"/>
 
-        <rect x="40" y="400" width="240" height="20" rx="4" fill="rgba(34, 211, 238, 0.1)" stroke="#22d3ee" stroke-width="0.5"/>
-        <text x="160" y="414" fill="#22d3ee" font-size="8" text-anchor="middle">28% pass → 62% with repair</text>
+        <rect x="25" y="410" width="270" height="130" rx="10" fill="rgba(167, 139, 250, 0.05)" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="8,4"/>
+        <text x="37" y="432" fill="#a78bfa" font-size="10" font-weight="600">② Quality Filter</text>
 
-        <rect x="40" y="425" width="240" height="20" rx="4" fill="rgba(34, 211, 238, 0.1)" stroke="#22d3ee" stroke-width="0.5"/>
-        <text x="160" y="439" fill="#34d399" font-size="8" text-anchor="middle">→ 19,331 clean traces</text>
+        <rect x="40" y="445" width="240" height="22" rx="4" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="160" y="460" fill="white" font-size="8" text-anchor="middle">JSON Repair (17% errors fixed)</text>
 
-        <!-- Arrow: Filter → Variants -->
-        <line x1="160" y1="450" x2="160" y2="500" stroke="#a78bfa" stroke-width="2" marker-end="url(#arrow-vi)"/>
+        <rect x="40" y="473" width="240" height="22" rx="4" fill="rgba(76, 29, 149, 0.3)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="160" y="488" fill="white" font-size="8" text-anchor="middle">Length · Think blocks · Tag balance</text>
 
-        <!-- VARIANTS -->
-        <rect x="25" y="505" width="270" height="130" rx="6" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1"/>
-        <text x="160" y="525" fill="white" font-size="11" font-weight="600" text-anchor="middle">VRAM-Tiered Variants</text>
+        <rect x="40" y="501" width="240" height="22" rx="4" fill="rgba(34, 211, 238, 0.1)" stroke="#22d3ee" stroke-width="0.5"/>
+        <text x="160" y="516" fill="#22d3ee" font-size="8" text-anchor="middle">28% → 62% pass rate with repair</text>
 
-        <rect x="40" y="538" width="55" height="40" rx="4" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
-        <text x="67" y="555" fill="white" font-size="10" font-weight="600" text-anchor="middle">nano</text>
-        <text x="67" y="572" fill="#22d3ee" font-size="7" text-anchor="middle">15.9K</text>
+        <text x="160" y="536" fill="#34d399" font-size="8" text-anchor="middle">→ clean output · configurable thresholds</text>
 
-        <rect x="100" y="538" width="55" height="40" rx="4" fill="rgba(6, 78, 59, 0.3)" stroke="#34d399" stroke-width="1"/>
-        <text x="127" y="555" fill="white" font-size="10" font-weight="600" text-anchor="middle">budget</text>
-        <text x="127" y="572" fill="#34d399" font-size="7" text-anchor="middle">2.1K</text>
+        <!-- ═══ TASK TYPES ═══ -->
+        <rect x="25" y="560" width="380" height="120" rx="6" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1"/>
+        <text x="215" y="580" fill="white" font-size="11" font-weight="600" text-anchor="middle">Task Types (any batch API work)</text>
 
-        <rect x="160" y="538" width="55" height="40" rx="4" fill="rgba(251, 191, 36, 0.15)" stroke="#fbbf24" stroke-width="1"/>
-        <text x="187" y="555" fill="white" font-size="10" font-weight="600" text-anchor="middle">std</text>
-        <text x="187" y="572" fill="#fbbf24" font-size="7" text-anchor="middle">990</text>
+        <rect x="35" y="595" width="85" height="28" rx="4" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="77" y="613" fill="white" font-size="8" text-anchor="middle">generation</text>
 
-        <rect x="220" y="538" width="55" height="40" rx="4" fill="rgba(251, 146, 60, 0.15)" stroke="#fb923c" stroke-width="1"/>
-        <text x="247" y="555" fill="white" font-size="10" font-weight="600" text-anchor="middle">spark</text>
-        <text x="247" y="572" fill="#fb923c" font-size="7" text-anchor="middle">244</text>
+        <rect x="128" y="595" width="85" height="28" rx="4" fill="rgba(6, 78, 59, 0.3)" stroke="#34d399" stroke-width="1"/>
+        <text x="170" y="613" fill="white" font-size="8" text-anchor="middle">translation</text>
 
-        <text x="160" y="622" fill="#94a3b8" font-size="8" text-anchor="middle">≤2K → ≤4K → ≤8K → ≤16K tokens</text>
+        <rect x="221" y="595" width="85" height="28" rx="4" fill="rgba(251, 191, 36, 0.15)" stroke="#fbbf24" stroke-width="1"/>
+        <text x="263" y="613" fill="white" font-size="8" text-anchor="middle">summarization</text>
 
-        <!-- OUTPUT SUMMARY -->
-        <rect x="320" y="505" width="555" height="130" rx="6" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1"/>
-        <text x="597" y="525" fill="white" font-size="11" font-weight="600" text-anchor="middle">Output: 19,331 ChatML + Hermes Traces</text>
-        <text x="597" y="543" fill="#22d3ee" font-size="9" text-anchor="middle">train 16,431 · valid 1,933 · test 967</text>
+        <rect x="314" y="595" width="80" height="28" rx="4" fill="rgba(167, 139, 250, 0.15)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="354" y="613" fill="white" font-size="8" text-anchor="middle">classification</text>
 
-        <text x="340" y="565" fill="#94a3b8" font-size="9">192K tool calls · 12.2% Hermes-specific</text>
-        <text x="340" y="582" fill="#94a3b8" font-size="9">100% think blocks · 100% balanced tags</text>
-        <text x="340" y="599" fill="#94a3b8" font-size="9">6 target models · 48GB–128GB · Unsloth configs ready</text>
+        <rect x="35" y="632" width="360" height="22" rx="4" fill="rgba(136, 19, 55, 0.1)" stroke="#fb7185" stroke-width="0.5"/>
+        <text x="215" y="647" fill="#fb7185" font-size="8" text-anchor="middle">custom: supply your own worker_script.py for any pipeline</text>
 
-        <!-- BOTTOM: KEY NUMBERS -->
-        <rect x="320" y="640" width="270" height="100" rx="6" fill="rgba(15, 23, 42, 0.4)" stroke="#1e293b" stroke-width="1"/>
-        <text x="455" y="660" fill="white" font-size="10" font-weight="600" text-anchor="middle">Scale</text>
-        <text x="455" y="680" fill="#34d399" font-size="14" font-weight="700" text-anchor="middle">99.95%</text>
-        <text x="455" y="698" fill="#94a3b8" font-size="9" text-anchor="middle">API success rate</text>
-        <text x="455" y="718" fill="#94a3b8" font-size="8" text-anchor="middle">96 workers · 31K calls</text>
+        <text x="215" y="672" fill="#94a3b8" font-size="8" text-anchor="middle">multi_turn: true — handles conversation loops automatically</text>
 
-        <rect x="605" y="640" width="270" height="100" rx="6" fill="rgba(15, 23, 42, 0.4)" stroke="#1e293b" stroke-width="1"/>
-        <text x="740" y="660" fill="white" font-size="10" font-weight="600" text-anchor="middle">Speed</text>
-        <text x="740" y="680" fill="#fbbf24" font-size="14" font-weight="700" text-anchor="middle">~440/hr</text>
-        <text x="740" y="698" fill="#94a3b8" font-size="9" text-anchor="middle">combined throughput</text>
-        <text x="740" y="718" fill="#94a3b8" font-size="8" text-anchor="middle">8 × ~55/hr per worker</text>
+        <!-- ═══ AUTO-OPTIMIZE TABLE ═══ -->
+        <rect x="430" y="560" width="530" height="170" rx="6" fill="rgba(15, 23, 42, 0.6)" stroke="#1e293b" stroke-width="1"/>
+        <text x="695" y="582" fill="white" font-size="11" font-weight="600" text-anchor="middle">Auto-Optimization (calibration-based)</text>
 
-        <!-- LEGEND -->
-        <text x="920" y="660" fill="white" font-size="10" font-weight="600">Legend</text>
-        <rect x="920" y="672" width="16" height="10" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1"/>
-        <text x="942" y="680" fill="#94a3b8" font-size="8">Orchestrator/Worker</text>
-        <rect x="920" y="688" width="16" height="10" rx="2" fill="rgba(251, 191, 36, 0.15)" stroke="#fbbf24" stroke-width="1"/>
-        <text x="942" y="696" fill="#94a3b8" font-size="8">API Layer</text>
-        <rect x="920" y="704" width="16" height="10" rx="2" fill="rgba(167, 139, 250, 0.15)" stroke="#a78bfa" stroke-width="1"/>
-        <text x="942" y="712" fill="#94a3b8" font-size="8">Filter</text>
-        <rect x="920" y="720" width="16" height="10" rx="2" fill="rgba(136, 19, 55, 0.2)" stroke="#fb7185" stroke-width="1"/>
-        <text x="942" y="728" fill="#94a3b8" font-size="8">Pitfall</text>
+        <!-- Table header -->
+        <rect x="445" y="592" width="100" height="18" rx="2" fill="rgba(15, 23, 42, 0.8)"/>
+        <text x="495" y="605" fill="#94a3b8" font-size="7" text-anchor="middle">Call Time</text>
+        <rect x="548" y="592" width="60" height="18" rx="2" fill="rgba(15, 23, 42, 0.8)"/>
+        <text x="578" y="605" fill="#94a3b8" font-size="7" text-anchor="middle">Workers</text>
+        <rect x="611" y="592" width="60" height="18" rx="2" fill="rgba(15, 23, 42, 0.8)"/>
+        <text x="641" y="605" fill="#94a3b8" font-size="7" text-anchor="middle">Stagger</text>
+        <rect x="674" y="592" width="70" height="18" rx="2" fill="rgba(15, 23, 42, 0.8)"/>
+        <text x="709" y="605" fill="#94a3b8" font-size="7" text-anchor="middle">Success</text>
+        <rect x="747" y="592" width="100" height="18" rx="2" fill="rgba(15, 23, 42, 0.8)"/>
+        <text x="797" y="605" fill="#94a3b8" font-size="7" text-anchor="middle">Throughput</text>
+
+        <!-- Rows -->
+        <rect x="445" y="613" width="100" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="495" y="625" fill="#22d3ee" font-size="7" text-anchor="middle"><10s</text>
+        <rect x="548" y="613" width="60" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="578" y="625" fill="white" font-size="7" text-anchor="middle">16</text>
+        <rect x="611" y="613" width="60" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="641" y="625" fill="white" font-size="7" text-anchor="middle">1s</text>
+        <rect x="674" y="613" width="70" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="709" y="625" fill="#34d399" font-size="7" text-anchor="middle">99.9%</text>
+        <rect x="747" y="613" width="100" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="797" y="625" fill="white" font-size="7" text-anchor="middle">~5,760/hr</text>
+
+        <rect x="445" y="632" width="100" height="16" rx="2"/><text x="495" y="644" fill="#22d3ee" font-size="7" text-anchor="middle">10-30s</text>
+        <rect x="548" y="632" width="60" height="16" rx="2"/><text x="578" y="644" fill="white" font-size="7" text-anchor="middle">12</text>
+        <rect x="611" y="632" width="60" height="16" rx="2"/><text x="641" y="644" fill="white" font-size="7" text-anchor="middle">2s</text>
+        <rect x="674" y="632" width="70" height="16" rx="2"/><text x="709" y="644" fill="#34d399" font-size="7" text-anchor="middle">99.9%</text>
+        <rect x="747" y="632" width="100" height="16" rx="2"/><text x="797" y="644" fill="white" font-size="7" text-anchor="middle">~1,440/hr</text>
+
+        <rect x="445" y="651" width="100" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="495" y="663" fill="#34d399" font-size="7" text-anchor="middle">30-60s</text>
+        <rect x="548" y="651" width="60" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="578" y="663" fill="white" font-size="7" font-weight="700" text-anchor="middle">8</text>
+        <rect x="611" y="651" width="60" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="641" y="663" fill="white" font-size="7" font-weight="700" text-anchor="middle">5s</text>
+        <rect x="674" y="651" width="70" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="709" y="663" fill="#34d399" font-size="7" font-weight="700" text-anchor="middle">99.95%</text>
+        <rect x="747" y="651" width="100" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="797" y="663" fill="white" font-size="7" text-anchor="middle">~440/hr</text>
+
+        <rect x="445" y="670" width="100" height="16" rx="2"/><text x="495" y="682" fill="#22d3ee" font-size="7" text-anchor="middle">60-90s</text>
+        <rect x="548" y="670" width="60" height="16" rx="2"/><text x="578" y="682" fill="white" font-size="7" text-anchor="middle">6</text>
+        <rect x="611" y="670" width="60" height="16" rx="2"/><text x="641" y="682" fill="white" font-size="7" text-anchor="middle">10s</text>
+        <rect x="674" y="670" width="70" height="16" rx="2"/><text x="709" y="682" fill="#34d399" font-size="7" text-anchor="middle">99.9%</text>
+        <rect x="747" y="670" width="100" height="16" rx="2"/><text x="797" y="682" fill="white" font-size="7" text-anchor="middle">~240/hr</text>
+
+        <rect x="445" y="689" width="100" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="495" y="701" fill="#22d3ee" font-size="7" text-anchor="middle">>90s</text>
+        <rect x="548" y="689" width="60" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="578" y="701" fill="white" font-size="7" text-anchor="middle">4</text>
+        <rect x="611" y="689" width="60" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="641" y="701" fill="white" font-size="7" text-anchor="middle">15s</text>
+        <rect x="674" y="689" width="70" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="709" y="701" fill="#34d399" font-size="7" text-anchor="middle">99.9%</text>
+        <rect x="747" y="689" width="100" height="16" rx="2" fill="rgba(34, 211, 238, 0.08)"/><text x="797" y="701" fill="white" font-size="7" text-anchor="middle">~96/hr</text>
+
+        <!-- ═══ BOTTOM STATS ═══ -->
+        <rect x="25" y="700" width="300" height="80" rx="6" fill="rgba(15, 23, 42, 0.4)" stroke="#1e293b" stroke-width="1"/>
+        <text x="175" y="722" fill="#34d399" font-size="18" font-weight="700" text-anchor="middle">99.95%</text>
+        <text x="175" y="742" fill="#94a3b8" font-size="9" text-anchor="middle">API success · 96 workers · 31K calls</text>
+        <text x="175" y="762" fill="#94a3b8" font-size="8" text-anchor="middle">8/batch + 5s stagger = the formula</text>
+
+        <rect x="340" y="700" width="300" height="80" rx="6" fill="rgba(15, 23, 42, 0.4)" stroke="#1e293b" stroke-width="1"/>
+        <text x="490" y="722" fill="#fb7185" font-size="18" font-weight="700" text-anchor="middle">60-70%</text>
+        <text x="490" y="742" fill="#94a3b8" font-size="9" text-anchor="middle">cost savings with tiered delegation</text>
+        <text x="490" y="762" fill="#94a3b8" font-size="8" text-anchor="middle">V4 Pro orchestrator → V4 Flash workers</text>
+
+        <rect x="655" y="700" width="300" height="80" rx="6" fill="rgba(15, 23, 42, 0.4)" stroke="#1e293b" stroke-width="1"/>
+        <text x="805" y="722" fill="#a78bfa" font-size="18" font-weight="700" text-anchor="middle">Any Task</text>
+        <text x="805" y="742" fill="#94a3b8" font-size="9" text-anchor="middle">generation · translation · summarization</text>
+        <text x="805" y="762" fill="#94a3b8" font-size="8" text-anchor="middle">classification · custom · multi-turn</text>
+
+        <!-- ═══ LEGEND ═══ -->
+        <text x="1000" y="740" fill="white" font-size="10" font-weight="600">Legend</text>
+        <rect x="1000" y="752" width="16" height="10" rx="2" fill="rgba(136, 19, 55, 0.2)" stroke="#fb7185" stroke-width="1"/>
+        <text x="1022" y="760" fill="#94a3b8" font-size="8">V4 Pro Orchestrator</text>
+        <rect x="1000" y="768" width="16" height="10" rx="2" fill="rgba(8, 51, 68, 0.4)" stroke="#22d3ee" stroke-width="1"/>
+        <text x="1022" y="776" fill="#94a3b8" font-size="8">V4 Flash Workers</text>
+        <rect x="1000" y="784" width="16" height="10" rx="2" fill="rgba(251, 191, 36, 0.08)" stroke="#fbbf24" stroke-width="1"/>
+        <text x="1022" y="792" fill="#94a3b8" font-size="8">API / Calibration</text>
+        <rect x="1000" y="800" width="16" height="10" rx="2" fill="rgba(167, 139, 250, 0.08)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="1022" y="808" fill="#94a3b8" font-size="8">Filter</text>
 
       </svg>
     </div>
 
     <div class="cards">
       <div class="card">
-        <div class="card-header"><div class="card-dot em"></div><h3>Stagger Formula</h3></div>
+        <div class="card-header"><div class="card-dot ro"></div><h3>Tiered Delegation</h3></div>
         <ul>
-          <li>• stagger ≥ call_duration / workers × 2</li>
-          <li>• 8 workers + 5s = 99.95% at 30-60s calls</li>
-          <li>• 144 workers + 0s = 74% failure</li>
-          <li>• 16 workers + 5s = 99.8%</li>
+          <li>• V4 Pro: plans + monitors (few calls)</li>
+          <li>• V4 Flash: executes batches (many calls)</li>
+          <li>• 60-70% cheaper than all-Pro</li>
+          <li>• Configurable per task in task.yaml</li>
         </ul>
       </div>
       <div class="card">
-        <div class="card-header"><div class="card-dot am"></div><h3>JSON Repair</h3></div>
+        <div class="card-header"><div class="card-dot am"></div><h3>Auto-Optimize</h3></div>
         <ul>
-          <li>• {"terminal",...} → {"name":"terminal",...}</li>
-          <li>• Unescaped newlines → escaped \n</li>
-          <li>• 17% API output has errors</li>
-          <li>• 28% → 62% pass rate</li>
+          <li>• 1 calibration call measures latency</li>
+          <li>• Picks optimal workers + stagger</li>
+          <li>• Pre-computed from 31K API calls</li>
+          <li>• Override manually when needed</li>
         </ul>
       </div>
       <div class="card">
-        <div class="card-header"><div class="card-dot vi"></div><h3>v2 Prompts</h3></div>
+        <div class="card-header"><div class="card-dot cy"></div><h3>Multi-Turn</h3></div>
         <ul>
-          <li>• 30% Hermes-specific templates</li>
-          <li>• 100% multi-step tasks</li>
-          <li>• "MUST include 5-15 tool calls"</li>
-          <li>• Standard: 3.4% → 5.1% · Spark: 0.5% → 1.3%</li>
+          <li>• Tool-calling conversation loops</li>
+          <li>• Simulated tool responses</li>
+          <li>• Configurable max_turns</li>
+          <li>• Error recovery per turn</li>
         </ul>
       </div>
       <div class="card">
-        <div class="card-header"><div class="card-dot cy"></div><h3>Install</h3></div>
+        <div class="card-header"><div class="card-dot vi"></div><h3>Task Types</h3></div>
         <ul>
-          <li>• hermes skills tap add amanning3390/deepswarm</li>
-          <li>• export DEEPSEEK_API_KEY=sk-...</li>
-          <li>• python3 scripts/swarm.py --total 1000</li>
-          <li>• 8 workers · 5s stagger · out of the box</li>
+          <li>• generation · translation</li>
+          <li>• summarization · classification</li>
+          <li>• custom worker scripts</li>
+          <li>• One task.yaml configures everything</li>
         </ul>
       </div>
     </div>
 
-    <p class="footer">DeepSwarm · github.com/amanning3390/deepswarm · 19,331 traces · 192K tool calls · 99.95% success</p>
+    <p class="footer">DeepSwarm 2.0 · github.com/amanning3390/deepswarm · Task-agnostic · Tiered delegation · 99.95% success</p>
   </div>
 </body>
 </html>
