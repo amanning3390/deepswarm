@@ -1,0 +1,37 @@
+# DeepSwarm 2.0 — Sample Task Configuration
+# Copy this file and customize for your batch task.
+
+# ── What to do ──
+task_type: generation
+
+prompt_template: |
+  You are an AI assistant. Complete the following task thoroughly.
+  
+  Task: {{seed}}
+  
+  Respond with a complete, detailed answer.
+
+system_prompt: "You are a helpful AI assistant. Be thorough and accurate."
+
+# ── Model routing (tiered delegation) ──
+orchestrator_model: deepseek-v4-pro   # Plans + monitors (uses DEEPSEEK_API_KEY)
+worker_model: deepseek-v4-flash       # Executes batches (cheaper!)
+worker_api_base: https://api.deepseek.com/v1/chat/completions
+worker_max_tokens: 4096
+
+# ── Execution ──
+multi_turn: false         # Set true for conversation/tool-calling tasks
+max_turns: 1              # Max turns per task (only if multi_turn: true)
+
+# ── Input (create with scripts/seed.py) ──
+seeds_file: seeds.jsonl
+
+# ── Output ──
+output_dir: output/
+output_format: jsonl
+checkpoint_every: 10
+
+# ── Worker optimization (omit for auto) ──
+# workers: 8
+# stagger: 5
+# batch_size: 125
