@@ -13,6 +13,7 @@ deepswarm/
 │   ├── api-rate-limits.md      # Lessons learned: stagger, batch size, error handling
 │   └── generation-patterns.md  # v1 vs v2 prompts, JSON repair, template design
 ├── scripts/
+│   ├── seed.py                # Seed generator CLI (simple + rich templates)
 │   ├── swarm.py                # Core orchestrator: launch N workers with stagger
 │   ├── worker.py               # Single worker: generates batch of traces via API
 │   └── filter.py               # Quality filter with JSON repair

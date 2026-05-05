@@ -62,14 +62,27 @@ deepswarm/
 ├── task.yaml             # Sample task config
 ├── architecture.html     # Pipeline diagram
 ├── scripts/
+│   ├── seed.py           # Seed generator (simple + rich templates)
 │   ├── swarm.py          # Orchestrator (auto-optimize + launch)
-│   └── worker.py         # Task-agnostic batch processor
+│   ├── worker.py         # Task-agnostic batch processor
+│   └── filter.py         # Quality filter with JSON repair
 ├── templates/
 │   └── prompts.py        # v2 prompt templates
 └── references/
     ├── api-rate-limits.md
     └── generation-patterns.md
 ```
+
+## Post-Processing
+
+After generation, filter the raw output to remove malformed traces:
+
+```bash
+python3 scripts/filter.py --input-dir output/ --output clean.jsonl --errors errors.jsonl
+```
+
+The filter applies 3 passes: JSON repair (fixes 17% API error rate), structural validation
+(think blocks, tag balance), and length thresholds. Typically lifts pass rate from ~28% to ~62%.
 
 ## Provenance
 

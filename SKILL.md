@@ -45,6 +45,9 @@ python3 scripts/seed.py --task task.yaml
 
 # Launch — auto-optimizes workers, stagger, model routing
 python3 scripts/swarm.py --task task.yaml --total 1000
+
+# Filter — repair JSON, validate structure, apply length thresholds
+python3 scripts/filter.py --input-dir output/ --output clean.jsonl --errors errors.jsonl
 ```
 
 ## Task Definition (task.yaml)
